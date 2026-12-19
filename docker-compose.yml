@@ -1,0 +1,53 @@
+# Chạy toàn bộ: docker compose up -d --build  → http://localhost:8080
+# Cần file .env ở thư mục này (xem .env.example).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hso
+      POSTGRES_USER: hso
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Đặt POSTGRES_PASSWORD trong .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hso -d hso"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    image: ${DOCKERHUB_USER:-quangdm006}/hso-shop-backend:${TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://hso:${POSTGRES_PASSWORD}@db:5432/hso?schema=public
+      JWT_SECRET: ${JWT_SECRET:?Đặt JWT_SECRET trong .env}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      OTP_DEV_MODE: ${OTP_DEV_MODE:-false}
+      SEED_DEMO: ${SEED_DEMO:-false}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      BANK_NAME: ${BANK_NAME:-}
+      BANK_NUMBER: ${BANK_NUMBER:-}
+      BANK_OWNER: ${BANK_OWNER:-}
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "127.0.0.1:4000:4000" # chỉ để chạy frontend dev (npm run dev); có thể bỏ khi chạy thật
+
+  web:
+    build: .
+    image: ${DOCKERHUB_USER:-quangdm006}/hso-shop:${TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  db-data:
+  uploads:

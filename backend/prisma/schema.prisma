@@ -1,0 +1,133 @@
+// Schema cơ sở dữ liệu Chợ Nick HSO (PostgreSQL)
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  username      String    @unique
+  passwordHash  String
+  email         String
+  zalo          String    @default("")
+  phone         String    @default("")
+  facebook      String    @default("")
+  role          String    @default("user") // "user" | "admin"
+  verifiedUntil DateTime?
+  verifiedAt    DateTime?
+  /// { fullName, phone, bankName, bankAccount } — CHỈ admin xem, không bao giờ trả ra công khai
+  verifiedInfo  Json?
+  banned        Boolean   @default(false)
+  banReason     String?
+  bannedAt      DateTime?
+  createdAt     DateTime  @default(now())
+
+  listings Listing[]
+  reports  Report[]
+  orders   Order[]
+  otps     Otp[]
+}
+
+model Listing {
+  id              Int       @id @default(autoincrement())
+  title           String
+  server          String
+  cls             String
+  level           Int
+  price           Int
+  negotiable      Boolean   @default(false)
+  gear            String    @default("")
+  pet             String    @default("")
+  desc            String    @default("")
+  images          String[]
+  contactZalo     String    @default("")
+  contactPhone    String    @default("")
+  contactFacebook String    @default("")
+  status          String    @default("selling") // "selling" | "sold"
+  views           Int       @default(0)
+  vipUntil        DateTime?
+  bumpedAt        DateTime?
+  /// Tạm ẩn do báo cáo lừa đảo, chờ admin xử lý
+  holdSince       DateTime?
+  holdBy          String?
+  sellerId        Int
+  seller          User      @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  reports Report[]
+  orders  Order[]
+
+  @@index([sellerId])
+  @@index([status])
+}
+
+model Report {
+  id         Int      @id @default(autoincrement())
+  listingId  Int
+  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  reporterId Int?
+  reporter   User?    @relation(fields: [reporterId], references: [id], onDelete: SetNull)
+  reason     String
+  fraud      Boolean  @default(false)
+  note       String   @default("")
+  evidence   String[]
+  amountLost Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@unique([listingId, reporterId])
+}
+
+model Order {
+  id        Int       @id @default(autoincrement())
+  code      String    @unique
+  type      String // "promo" | "verify"
+  packageId String?
+  listingId Int?
+  listing   Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  userId    Int
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount    Int
+  title     String
+  info      Json?
+  status    String    @default("pending") // "pending" | "approved" | "rejected"
+  reason    String?
+  payerName String?
+  createdAt DateTime  @default(now())
+  handledAt DateTime?
+
+  @@index([status])
+  @@index([userId])
+}
+
+model Blacklist {
+  id        Int      @id @default(autoincrement())
+  type      String // "username" | "phone" | "bank" | "name"
+  value     String // đã chuẩn hóa
+  label     String
+  note      String   @default("")
+  createdAt DateTime @default(now())
+
+  @@unique([type, value])
+}
+
+model Otp {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone      String
+  codeHash   String
+  attempts   Int       @default(0)
+  expiresAt  DateTime
+  verifiedAt DateTime?
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, phone])
+}
