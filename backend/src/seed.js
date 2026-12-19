@@ -22,10 +22,10 @@ export async function seedDemo() {
   if (!config.seedDemo || (await prisma.listing.count()) > 0) return;
   const now = Date.now();
   const sellers = [
-    { username: 'tuankiem', zalo: '0901000001', phone: '0901000001', facebook: '', verified: true },
-    { username: 'minhhso', zalo: '0902000002', phone: '', facebook: 'https://facebook.com/', verified: false },
-    { username: 'longvuong', zalo: '0903000003', phone: '0903000003', facebook: '', verified: true },
-    { username: 'baoanh99', zalo: '', phone: '0904000004', facebook: 'https://facebook.com/', verified: false },
+    { username: 'tuankiem', zalo: '0901000001', phone: '0901000001', facebook: '' },
+    { username: 'minhhso', zalo: '0902000002', phone: '', facebook: 'https://facebook.com/' },
+    { username: 'longvuong', zalo: '0903000003', phone: '0903000003', facebook: '' },
+    { username: 'baoanh99', zalo: '', phone: '0904000004', facebook: 'https://facebook.com/' },
   ];
   const ids = [];
   for (const s of sellers) {
@@ -35,7 +35,6 @@ export async function seedDemo() {
       create: {
         username: s.username, email: `${s.username}@demo.local`, passwordHash: await bcrypt.hash(crypto.randomUUID(), 4),
         zalo: s.zalo, phone: s.phone, facebook: s.facebook, createdAt: new Date(now - 60 * DAY),
-        ...(s.verified ? { verifiedUntil: new Date(now + 300 * DAY), verifiedAt: new Date(now - 30 * DAY) } : {}),
       },
     });
     ids.push({ ...s, id: u.id });
@@ -56,7 +55,6 @@ export async function seedDemo() {
         contactZalo: s.zalo, contactPhone: s.phone, contactFacebook: s.facebook,
         status: i % 7 === 3 ? 'sold' : 'selling', views: 20 + ((i * 37) % 300), sellerId: s.id,
         createdAt: created,
-        ...([1, 6, 8].includes(i) ? { vipUntil: new Date(now + 3 * DAY), bumpedAt: new Date(now - i * 600_000) } : {}),
       },
     });
   }

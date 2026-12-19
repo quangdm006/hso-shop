@@ -11,9 +11,6 @@ CREATE TABLE "User" (
     "phone" TEXT NOT NULL DEFAULT '',
     "facebook" TEXT NOT NULL DEFAULT '',
     "role" TEXT NOT NULL DEFAULT 'user',
-    "verifiedUntil" TIMESTAMP(3),
-    "verifiedAt" TIMESTAMP(3),
-    "verifiedInfo" JSONB,
     "banned" BOOLEAN NOT NULL DEFAULT false,
     "banReason" TEXT,
     "bannedAt" TIMESTAMP(3),
@@ -40,8 +37,6 @@ CREATE TABLE "Listing" (
     "contactFacebook" TEXT NOT NULL DEFAULT '',
     "status" TEXT NOT NULL DEFAULT 'selling',
     "views" INTEGER NOT NULL DEFAULT 0,
-    "vipUntil" TIMESTAMP(3),
-    "bumpedAt" TIMESTAMP(3),
     "holdSince" TIMESTAMP(3),
     "holdBy" TEXT,
     "sellerId" INTEGER NOT NULL,
@@ -67,26 +62,6 @@ CREATE TABLE "Report" (
 );
 
 -- CreateTable
-CREATE TABLE "Order" (
-    "id" SERIAL NOT NULL,
-    "code" TEXT NOT NULL,
-    "type" TEXT NOT NULL,
-    "packageId" TEXT,
-    "listingId" INTEGER,
-    "userId" INTEGER NOT NULL,
-    "amount" INTEGER NOT NULL,
-    "title" TEXT NOT NULL,
-    "info" JSONB,
-    "status" TEXT NOT NULL DEFAULT 'pending',
-    "reason" TEXT,
-    "payerName" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "handledAt" TIMESTAMP(3),
-
-    CONSTRAINT "Order_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "Blacklist" (
     "id" SERIAL NOT NULL,
     "type" TEXT NOT NULL,
@@ -96,21 +71,6 @@ CREATE TABLE "Blacklist" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Blacklist_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "Otp" (
-    "id" SERIAL NOT NULL,
-    "userId" INTEGER NOT NULL,
-    "phone" TEXT NOT NULL,
-    "codeHash" TEXT NOT NULL,
-    "attempts" INTEGER NOT NULL DEFAULT 0,
-    "expiresAt" TIMESTAMP(3) NOT NULL,
-    "verifiedAt" TIMESTAMP(3),
-    "usedAt" TIMESTAMP(3),
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "Otp_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -126,19 +86,7 @@ CREATE INDEX "Listing_status_idx" ON "Listing"("status");
 CREATE UNIQUE INDEX "Report_listingId_reporterId_key" ON "Report"("listingId", "reporterId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Order_code_key" ON "Order"("code");
-
--- CreateIndex
-CREATE INDEX "Order_status_idx" ON "Order"("status");
-
--- CreateIndex
-CREATE INDEX "Order_userId_idx" ON "Order"("userId");
-
--- CreateIndex
 CREATE UNIQUE INDEX "Blacklist_type_value_key" ON "Blacklist"("type", "value");
-
--- CreateIndex
-CREATE INDEX "Otp_userId_phone_idx" ON "Otp"("userId", "phone");
 
 -- AddForeignKey
 ALTER TABLE "Listing" ADD CONSTRAINT "Listing_sellerId_fkey" FOREIGN KEY ("sellerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -149,15 +97,6 @@ ALTER TABLE "Report" ADD CONSTRAINT "Report_listingId_fkey" FOREIGN KEY ("listin
 -- AddForeignKey
 ALTER TABLE "Report" ADD CONSTRAINT "Report_reporterId_fkey" FOREIGN KEY ("reporterId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
--- AddForeignKey
-ALTER TABLE "Order" ADD CONSTRAINT "Order_listingId_fkey" FOREIGN KEY ("listingId") REFERENCES "Listing"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
--- AddForeignKey
-ALTER TABLE "Order" ADD CONSTRAINT "Order_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Otp" ADD CONSTRAINT "Otp_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
-
--- Mã tin bắt đầu từ 1000 cho dễ đọc
+-- Mã tin bắt đầu từ 1000
 ALTER SEQUENCE "Listing_id_seq" RESTART WITH 1000;

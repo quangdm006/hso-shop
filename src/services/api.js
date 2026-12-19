@@ -1,12 +1,6 @@
 // Gọi backend thật (/api, xem thư mục backend/). Giữ nguyên tên hàm & dạng dữ liệu
 // như bản giả lập trước đây để các component không phải sửa.
 
-/** Chuẩn hóa để so khớp tên: bỏ dấu, viết hoa, gộp khoảng trắng. (Server cũng kiểm tra lại.) */
-export const normName = (s = '') =>
-  s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'D').toUpperCase().replace(/\s+/g, ' ').trim();
-
-export const isVip = (item) => (item.vipUntil || 0) > Date.now();
-
 async function req(method, url, body) {
   const isForm = body instanceof FormData;
   let res;
@@ -43,17 +37,7 @@ async function uploadImages(list = [], kind = 'listing') {
   return list.map((s) => (s.startsWith('data:') ? urls[j++] : s));
 }
 
-let metaPromise;
-
 export const api = {
-  meta() {
-    metaPromise ??= req('GET', '/meta').catch((e) => {
-      metaPromise = null;
-      throw e;
-    });
-    return metaPromise;
-  },
-
   // ---------- Tài khoản ----------
   async me() {
     try {
@@ -83,10 +67,10 @@ export const api = {
   },
 
   // ---------- Tin đăng ----------
-  listListings({ q, server, cls, range, sort, seller, includeSold = true, verifiedOnly, vipOnly } = {}) {
+  listListings({ q, server, cls, range, sort, seller, includeSold = true } = {}) {
     return req('GET', `/listings${qs({
       q, server, cls, range: range === 'all' ? '' : range, sort, seller,
-      includeSold: includeSold ? '' : 'false', verifiedOnly: verifiedOnly ? 'true' : '', vipOnly: vipOnly ? 'true' : '',
+      includeSold: includeSold ? '' : 'false',
     })}`);
   },
   async getListing(id, { countView = false } = {}) {
@@ -113,40 +97,7 @@ export const api = {
     return req('POST', `/listings/${id}/reports`, { reason, note, evidence: urls, amountLost: Number(amountLost) || 0 });
   },
 
-  // ---------- Xác minh danh tính ----------
-  sendOtp(phone) {
-    return req('POST', '/otp/send', { phone });
-  },
-  checkOtp(phone, code) {
-    return req('POST', '/otp/check', { phone, code });
-  },
-
-  // ---------- Dịch vụ trả phí ----------
-  newOrderCode() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const rnd = crypto.getRandomValues(new Uint8Array(6));
-    return 'HSO' + [...rnd].map((b) => chars[b % chars.length]).join('');
-  },
-  createOrder({ type, packageId, listingId, code, info }) {
-    return req('POST', '/orders', { type, packageId, listingId, code, info });
-  },
-  myOrders() {
-    return req('GET', '/orders/mine');
-  },
-
   // ---------- Admin ----------
-  adminOrders() {
-    return req('GET', '/admin/orders');
-  },
-  approveOrder(id, { payerName = '' } = {}) {
-    return req('POST', `/admin/orders/${id}/approve`, { payerName });
-  },
-  rejectOrder(id, reason = '') {
-    return req('POST', `/admin/orders/${id}/reject`, { reason });
-  },
-  removeVerification(username) {
-    return req('POST', `/admin/users/${encodeURIComponent(username)}/unverify`);
-  },
   reportedListings() {
     return req('GET', '/admin/reports');
   },

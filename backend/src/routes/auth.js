@@ -6,7 +6,6 @@ import { prisma } from '../db.js';
 import { requireUser, selfUser, signIn, signOut } from '../auth.js';
 import { assertNotBlacklisted } from '../blacklist.js';
 import { HttpError, ms } from '../util.js';
-import { isVerified } from '../auth.js';
 
 const r = Router();
 const authLimit = rateLimit({ windowMs: 15 * 60_000, limit: 20, message: { error: 'Thử quá nhiều lần, vui lòng đợi 15 phút.' } });
@@ -73,8 +72,6 @@ r.get('/sellers/:username', async (req, res) => {
     createdAt: ms(u.createdAt),
     total: u._count.listings,
     sold,
-    verified: isVerified(u),
-    verifiedSince: ms(u.verifiedAt),
     banned: u.banned,
   });
 });

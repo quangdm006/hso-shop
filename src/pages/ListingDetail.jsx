@@ -4,8 +4,6 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ListingThumb, serverFull } from '../components/ListingCard';
 import ReportModal from '../components/ReportModal';
-import PromoteModal from '../components/PromoteModal';
-import VerifiedBadge from '../components/VerifiedBadge';
 import { dateStr, num, timeAgo, vnd } from '../services/format';
 
 const zaloLink = (z) => `https://zalo.me/${z.replace(/\D/g, '')}`;
@@ -18,7 +16,6 @@ export default function ListingDetail() {
   const [active, setActive] = useState(0);
   const [reveal, setReveal] = useState(false);
   const [report, setReport] = useState(false);
-  const [promote, setPromote] = useState(false);
 
   useEffect(() => {
     setItem(undefined);
@@ -125,9 +122,6 @@ export default function ListingDetail() {
 
             {isOwner ? (
               <div className="stack-sm mt">
-                {item.status === 'selling' && !item.hold && (
-                  <button className="btn btn-primary btn-block" onClick={() => setPromote(true)}>🚀 Đẩy tin / VIP</button>
-                )}
                 <Link to={`/nick/${item.id}/sua`} className="btn btn-ghost btn-block">✏️ Sửa tin</Link>
               </div>
             ) : (
@@ -139,7 +133,7 @@ export default function ListingDetail() {
             <div className="seller">
               <span className="avatar">{item.seller[0].toUpperCase()}</span>
               <div>
-                <Link to={`/nguoi-ban/${item.seller}`}><b>{item.seller}</b></Link> <VerifiedBadge show={item.sellerVerified} label explain />
+                <Link to={`/nguoi-ban/${item.seller}`}><b>{item.seller}</b></Link>
                 {seller && (
                   <div className="muted small">
                     Tham gia {dateStr(seller.createdAt)} · {seller.total} tin
@@ -180,7 +174,6 @@ export default function ListingDetail() {
         </div>
       )}
       {report && <ReportModal id={item.id} onClose={() => setReport(false)} onReported={(r) => r.hidden && setItem({ ...item, hold: { since: Date.now() } })} />}
-      {promote && <PromoteModal listing={item} onClose={() => setPromote(false)} />}
     </>
   );
 }

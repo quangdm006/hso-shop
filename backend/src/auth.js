@@ -42,9 +42,8 @@ export function requireAdmin(req, res, next) {
 }
 
 export const isAdmin = (u) => u?.role === 'admin';
-export const isVerified = (u) => !!u && !u.banned && !!u.verifiedUntil && u.verifiedUntil > new Date();
 
-/** Dữ liệu user trả về cho CHÍNH người đó (không có passwordHash / verifiedInfo). */
+/** Dữ liệu user trả về cho CHÍNH người đó (không có passwordHash). */
 export function selfUser(u) {
   if (!u) return null;
   return {
@@ -55,8 +54,6 @@ export function selfUser(u) {
     phone: u.phone,
     facebook: u.facebook,
     createdAt: ms(u.createdAt),
-    verifiedUntil: ms(u.verifiedUntil),
-    verified: isVerified(u),
     isAdmin: isAdmin(u),
   };
 }

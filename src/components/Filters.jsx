@@ -18,7 +18,7 @@ export default function Filters({ value, onChange }) {
         {PRICE_RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
       </select>
       <select value={value.sort} onChange={set('sort')}>
-        <option value="new">VIP & mới nhất</option>
+        <option value="new">Mới nhất</option>
         <option value="asc">Giá thấp → cao</option>
         <option value="desc">Giá cao → thấp</option>
         <option value="level">Level cao nhất</option>
@@ -28,11 +28,6 @@ export default function Filters({ value, onChange }) {
         <label className="check">
           <input type="checkbox" checked={!value.includeSold} onChange={set('includeSold')} />
           Ẩn tin đã bán
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={value.verifiedOnly}
-            onChange={(e) => onChange({ ...value, verifiedOnly: e.target.checked })} />
-          <span className="verified">✔</span> Người bán đã xác minh
         </label>
       </div>
     </div>

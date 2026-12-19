@@ -27,13 +27,9 @@ services:
       DATABASE_URL: postgresql://hso:${POSTGRES_PASSWORD}@db:5432/hso?schema=public
       JWT_SECRET: ${JWT_SECRET:?Đặt JWT_SECRET trong .env}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
-      OTP_DEV_MODE: ${OTP_DEV_MODE:-false}
       SEED_DEMO: ${SEED_DEMO:-false}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      BANK_NAME: ${BANK_NAME:-}
-      BANK_NUMBER: ${BANK_NUMBER:-}
-      BANK_OWNER: ${BANK_OWNER:-}
     volumes:
       - uploads:/app/uploads
     ports:

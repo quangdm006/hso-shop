@@ -52,7 +52,6 @@ r.get('/listings', async (req, res) => {
   const seller = typeof q.seller === 'string' ? q.seller : '';
   // Chủ tin / admin vẫn thấy tin bị tạm ẩn của mình; người khác thì không.
   const showHidden = !!me && (isAdmin(me) || (seller && seller === me.username));
-  const now = new Date();
   const and = [];
   if (!showHidden) and.push({ holdSince: null }, { seller: { banned: false } });
   const text = typeof q.q === 'string' ? q.q.trim() : '';
@@ -66,8 +65,6 @@ r.get('/listings', async (req, res) => {
   if (seller) and.push({ seller: { username: seller } });
   if (PRICE_RANGES[q.range] && q.range !== 'all') and.push({ price: PRICE_RANGES[q.range] });
   if (q.includeSold === 'false') and.push({ status: { not: 'sold' } });
-  if (q.verifiedOnly === 'true') and.push({ seller: { verifiedUntil: { gt: now }, banned: false } });
-  if (q.vipOnly === 'true') and.push({ vipUntil: { gt: now }, status: { not: 'sold' } });
 
   const withReports = showHidden;
   const rows = await prisma.listing.findMany({
@@ -78,10 +75,8 @@ r.get('/listings', async (req, res) => {
   });
   const items = rows.map((l) => ser(l, { reports: withReports ? 'own' : 'none' }));
 
-  const fresh = (a) => a.bumpedAt || a.createdAt;
-  const live = (a) => (a.vip && a.status !== 'sold' ? 1 : 0);
   const sorters = {
-    new: (a, b) => live(b) - live(a) || fresh(b) - fresh(a), // VIP đang bán lên trước
+    new: (a, b) => b.createdAt - a.createdAt,
     asc: (a, b) => a.price - b.price,
     desc: (a, b) => b.price - a.price,
     level: (a, b) => b.level - a.level,

@@ -20,14 +20,12 @@ const SAFETY = [
 
 export default function Home() {
   const [latest, setLatest] = useState(null);
-  const [vips, setVips] = useState([]);
   const [total, setTotal] = useState(0);
 
   useEffect(() => {
     api.listListings({ includeSold: false }).then((l) => {
       setTotal(l.length);
-      setVips(l.filter((x) => x.vip).slice(0, 8));
-      setLatest(l.filter((x) => !x.vip).slice(0, 8));
+      setLatest(l.slice(0, 8));
     });
   }, []);
 
@@ -63,16 +61,6 @@ export default function Home() {
           </div>
         ))}
       </section>
-
-      {vips.length > 0 && (
-        <section className="vip-section">
-          <div className="section-head">
-            <h2>⭐ Tin VIP</h2>
-            <Link to="/bang-gia">Đưa tin của bạn lên đây →</Link>
-          </div>
-          <div className="grid">{vips.map((a) => <ListingCard key={a.id} item={a} />)}</div>
-        </section>
-      )}
 
       <section>
         <div className="section-head">

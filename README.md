@@ -2,7 +2,7 @@
 
 Web để người chơi Hiệp Sĩ Online tự đăng tin bán nick. Web chỉ đăng tin: người mua xem thông tin liên hệ
 (Zalo / SĐT / Facebook) và tự giao dịch với người bán. Tin hiện ngay khi đăng (không cần duyệt),
-người xem có thể báo cáo, admin xử lý. Có dịch vụ trả phí (đẩy tin, VIP, xác minh danh tính) thanh toán bằng chuyển khoản + admin duyệt.
+người xem có thể báo cáo, admin xử lý. Hoàn toàn miễn phí, không có tính năng thu tiền.
 
 - **Frontend:** React 18 + Vite, chạy trong nginx.
 - **Backend:** Node 22 + Express 5 + Prisma + PostgreSQL 16 (thư mục `backend/`).
@@ -36,34 +36,30 @@ npm run dev                   # http://localhost:5173, tự proxy /api và /uplo
 | `JWT_SECRET` | Bắt buộc, chuỗi ngẫu nhiên dài để ký cookie đăng nhập |
 | `POSTGRES_PASSWORD` / `DATABASE_URL` | Mật khẩu / chuỗi kết nối database |
 | `COOKIE_SECURE` | `true` khi chạy HTTPS |
-| `OTP_DEV_MODE` | `true` = chưa có SMS, mã OTP hiện trên màn hình (**chỉ để demo**) |
 | `SEED_DEMO` | `true` = tạo tin mẫu khi database trống |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Tài khoản admin tạo khi khởi động |
-| `BANK_NAME`, `BANK_NUMBER`, `BANK_OWNER` | Tài khoản nhận tiền hiện ở bước thanh toán |
 | `TRUST_PROXY` | Số lớp proxy phía trước (để rate limit lấy đúng IP) |
 
 ## Trang
 | Đường dẫn | Nội dung |
 |---|---|
-| `/` | Trang chủ: tin VIP, tin mới, hướng dẫn, tin tức diễn đàn |
-| `/nick` | Chợ nick: lọc server/phái/giá/đã xác minh, sắp xếp, tìm kiếm |
+| `/` | Trang chủ: tin mới, hướng dẫn, mẹo an toàn, tin tức diễn đàn |
+| `/nick` | Chợ nick: lọc server/phái/giá, sắp xếp, tìm kiếm |
 | `/nick/:id` | Chi tiết tin, liên hệ người bán, báo cáo |
 | `/dang-tin`, `/nick/:id/sua` | Đăng / sửa tin (tối đa 6 ảnh) |
-| `/tin-cua-toi`, `/tai-khoan` | Quản lý tin, hồ sơ, đơn dịch vụ |
-| `/bang-gia`, `/xac-minh` | Gói đẩy tin/VIP, xác minh danh tính |
+| `/tin-cua-toi`, `/tai-khoan` | Quản lý tin, liên hệ mặc định |
 | `/nguoi-ban/:username` | Trang người bán |
-| `/admin` | Duyệt đơn, xử lý báo cáo, danh sách đen |
+| `/admin` | Xử lý báo cáo lừa đảo, danh sách đen |
 
 ## API (tóm tắt, tiền tố `/api`)
 - `auth/register`, `auth/login`, `auth/logout`, `auth/me`, `me/profile`, `sellers/:username`
 - `listings` (GET lọc, POST), `listings/:id` (GET, PUT, DELETE), `listings/:id/status`, `listings/:id/reports`
 - `uploads` (multipart, field `files`; `?kind=evidence` cho ảnh bằng chứng, chỉ admin xem)
-- `otp/send`, `otp/check`, `orders`, `orders/mine`, `meta`, `health`
-- `admin/orders`, `admin/orders/:id/approve|reject`, `admin/reports`, `admin/listings/:id/confirm-fraud|dismiss-reports`, `admin/users/:username/unverify`, `admin/blacklist`
+- `health`
+- `admin/reports`, `admin/listings/:id/confirm-fraud|dismiss-reports`, `admin/blacklist`, `admin/evidence/:file`
 
-Đăng nhập bằng cookie httpOnly `hso_token` (JWT, 30 ngày). Giá gói và quyền lợi do server quyết định (`backend/src/config.js`).
+Đăng nhập bằng cookie httpOnly `hso_token` (JWT, 30 ngày).
 
 ## Trước khi chạy thật
-- Đặt `OTP_DEV_MODE=false` và nối SMS thật trong `backend/src/sms.js`.
-- Chạy sau HTTPS, đặt `COOKIE_SECURE=true`, đổi mật khẩu admin, điền tài khoản ngân hàng thật.
+- Chạy sau HTTPS, đặt `COOKIE_SECURE=true`, đổi mật khẩu admin, tắt `SEED_DEMO`.
 - Sao lưu volume `db-data` và `uploads` định kỳ.

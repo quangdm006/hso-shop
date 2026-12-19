@@ -11,7 +11,6 @@ export default function Header() {
   const links = [
     { to: '/', label: 'Trang chủ', end: true },
     { to: '/nick', label: 'Chợ nick' },
-    { to: '/bang-gia', label: 'Bảng giá' },
     ...(user ? [{ to: '/tin-cua-toi', label: 'Tin của tôi' }, { to: '/tai-khoan', label: 'Tài khoản' }] : []),
     ...(user?.isAdmin ? [{ to: '/admin', label: 'Quản trị' }] : []),
   ];

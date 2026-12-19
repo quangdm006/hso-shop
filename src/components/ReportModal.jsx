@@ -58,7 +58,7 @@ export default function ReportModal({ id, onClose, onReported }) {
                 <ol className="notes mt-sm">
                   <li>Giữ lại toàn bộ bằng chứng: đoạn chat, biên lai chuyển khoản, số tài khoản/SĐT người nhận.</li>
                   <li>Liên hệ ngân hàng của bạn để báo giao dịch lừa đảo (có thể yêu cầu phong tỏa tài khoản nhận).</li>
-                  <li><b>Trình báo công an</b> nơi cư trú. Website sẽ cung cấp thông tin danh tính người bán (nếu đã xác minh) khi cơ quan công an yêu cầu chính thức.</li>
+                  <li><b>Trình báo công an</b> nơi cư trú. Website sẽ cung cấp thông tin tài khoản người bán khi cơ quan công an yêu cầu chính thức.</li>
                 </ol>
               </div>
             </>

@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../services/api';
 import ListingCard from '../components/ListingCard';
 import { dateStr } from '../services/format';
-import VerifiedBadge from '../components/VerifiedBadge';
 
 export default function Seller() {
   const { username } = useParams();
@@ -23,7 +22,7 @@ export default function Seller() {
       <div className="panel seller seller-head">
         <span className="avatar big">{username[0].toUpperCase()}</span>
         <div>
-          <h2>{username} <VerifiedBadge show={info.verified} label explain /></h2>
+          <h2>{username}</h2>
           <div className="muted">
             Tham gia {dateStr(info.createdAt)} · {info.total} tin đăng · {info.sold} đã bán
           </div>

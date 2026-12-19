@@ -4,7 +4,7 @@ import { api } from '../services/api';
 import ListingCard from '../components/ListingCard';
 import Filters from '../components/Filters';
 
-const DEFAULTS = { q: '', server: '', cls: '', range: 'all', sort: 'new', includeSold: true, verifiedOnly: false };
+const DEFAULTS = { q: '', server: '', cls: '', range: 'all', sort: 'new', includeSold: true };
 const PAGE = 12;
 
 export default function Listings() {
@@ -13,7 +13,6 @@ export default function Listings() {
     ...DEFAULTS,
     ...Object.fromEntries(params),
     includeSold: params.get('includeSold') !== 'false',
-    verifiedOnly: params.get('verifiedOnly') === 'true',
   };
   const [list, setList] = useState(null);
   const [shown, setShown] = useState(PAGE);

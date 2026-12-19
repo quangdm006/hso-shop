@@ -19,10 +19,6 @@ model User {
   phone         String    @default("")
   facebook      String    @default("")
   role          String    @default("user") // "user" | "admin"
-  verifiedUntil DateTime?
-  verifiedAt    DateTime?
-  /// { fullName, phone, bankName, bankAccount } — CHỈ admin xem, không bao giờ trả ra công khai
-  verifiedInfo  Json?
   banned        Boolean   @default(false)
   banReason     String?
   bannedAt      DateTime?
@@ -30,8 +26,6 @@ model User {
 
   listings Listing[]
   reports  Report[]
-  orders   Order[]
-  otps     Otp[]
 }
 
 model Listing {
@@ -51,8 +45,6 @@ model Listing {
   contactFacebook String    @default("")
   status          String    @default("selling") // "selling" | "sold"
   views           Int       @default(0)
-  vipUntil        DateTime?
-  bumpedAt        DateTime?
   /// Tạm ẩn do báo cáo lừa đảo, chờ admin xử lý
   holdSince       DateTime?
   holdBy          String?
@@ -62,7 +54,6 @@ model Listing {
   updatedAt       DateTime  @updatedAt
 
   reports Report[]
-  orders  Order[]
 
   @@index([sellerId])
   @@index([status])
@@ -84,31 +75,9 @@ model Report {
   @@unique([listingId, reporterId])
 }
 
-model Order {
-  id        Int       @id @default(autoincrement())
-  code      String    @unique
-  type      String // "promo" | "verify"
-  packageId String?
-  listingId Int?
-  listing   Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
-  userId    Int
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  amount    Int
-  title     String
-  info      Json?
-  status    String    @default("pending") // "pending" | "approved" | "rejected"
-  reason    String?
-  payerName String?
-  createdAt DateTime  @default(now())
-  handledAt DateTime?
-
-  @@index([status])
-  @@index([userId])
-}
-
 model Blacklist {
   id        Int      @id @default(autoincrement())
-  type      String // "username" | "phone" | "bank" | "name"
+  type      String // "username" | "phone"
   value     String // đã chuẩn hóa
   label     String
   note      String   @default("")
@@ -117,17 +86,3 @@ model Blacklist {
   @@unique([type, value])
 }
 
-model Otp {
-  id         Int       @id @default(autoincrement())
-  userId     Int
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  phone      String
-  codeHash   String
-  attempts   Int       @default(0)
-  expiresAt  DateTime
-  verifiedAt DateTime?
-  usedAt     DateTime?
-  createdAt  DateTime  @default(now())
-
-  @@index([userId, phone])
-}

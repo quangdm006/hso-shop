@@ -11,8 +11,6 @@ import MyListings from './pages/MyListings';
 import Seller from './pages/Seller';
 import Profile from './pages/Profile';
 import Admin from './pages/Admin';
-import Pricing from './pages/Pricing';
-import Verify from './pages/Verify';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import NotFound from './pages/NotFound';
@@ -36,8 +34,6 @@ export default function App() {
           <Route path="/tin-cua-toi" element={<RequireAuth><MyListings /></RequireAuth>} />
           <Route path="/tai-khoan" element={<RequireAuth><Profile /></RequireAuth>} />
           <Route path="/nguoi-ban/:username" element={<Seller />} />
-          <Route path="/bang-gia" element={<Pricing />} />
-          <Route path="/xac-minh" element={<RequireAuth><Verify /></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
           <Route path="/dang-nhap" element={<Login />} />
           <Route path="/dang-ky" element={<Register />} />

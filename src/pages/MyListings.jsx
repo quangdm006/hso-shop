@@ -4,23 +4,17 @@ import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { ListingThumb, serverName } from '../components/ListingCard';
-import PromoteModal from '../components/PromoteModal';
-import { dateStr, num, timeAgo, vnd } from '../services/format';
+import { num, timeAgo, vnd } from '../services/format';
 
 export default function MyListings() {
   const { user } = useAuth();
   const toast = useToast();
   const [list, setList] = useState(null);
-  const [pendingIds, setPendingIds] = useState(new Set());
   const [tab, setTab] = useState('selling');
   const [confirmDel, setConfirmDel] = useState(null);
-  const [promote, setPromote] = useState(null);
 
   const load = useCallback(() => {
     api.listListings({ seller: user.username }).then(setList);
-    api.myOrders().then((o) =>
-      setPendingIds(new Set(o.filter((x) => x.type === 'promo' && x.status === 'pending').map((x) => x.listingId)))
-    );
   }, [user.username]);
   useEffect(() => { load(); }, [load]);
 
@@ -45,13 +39,6 @@ export default function MyListings() {
         <Link to="/dang-tin" className="btn btn-primary">＋ Đăng tin mới</Link>
       </div>
 
-      {!user.verified && (
-        <div className="panel upsell">
-          <span>✔ Xác minh người bán để tin của bạn đáng tin hơn với người mua.</span>
-          <Link to="/xac-minh" className="btn btn-ghost btn-sm">Xác minh ngay</Link>
-        </div>
-      )}
-
       <div className="panel">
         <div className="tabs">
           <button className={tab === 'selling' ? 'active' : ''} onClick={() => setTab('selling')}>Đang bán ({count('selling')})</button>
@@ -72,17 +59,10 @@ export default function MyListings() {
                     #{it.id} · {serverName(it.server)} · {it.cls} · đăng {timeAgo(it.createdAt)} · 👁 {num(it.views)}
                   </div>
                   <div className="gold"><b>{vnd(it.price)}</b></div>
-                  {it.vip && it.status === 'selling' && <div className="small vip-text">⭐ VIP đến {dateStr(it.vipUntil)}</div>}
-                  {pendingIds.has(it.id) && <div className="small muted">⏳ Có đơn đẩy tin/VIP chờ duyệt</div>}
                   {it.hold && <div className="red small">⏸️ Đang tạm ẩn do báo cáo lừa đảo — chờ admin xử lý</div>}
                   {it.reports.length > 0 && !it.hold && <div className="red small">🚩 Tin có {it.reports.length} báo cáo</div>}
                 </div>
                 <div className="my-actions">
-                  {it.status === 'selling' && (
-                    <button className="btn btn-primary btn-sm" disabled={pendingIds.has(it.id) || !!it.hold} onClick={() => setPromote(it)}>
-                      🚀 Đẩy tin / VIP
-                    </button>
-                  )}
                   <Link to={`/nick/${it.id}/sua`} className="btn btn-ghost btn-sm">Sửa</Link>
                   {it.status === 'selling' ? (
                     <button className="btn btn-sm" onClick={() => run(() => api.setStatus(it.id, 'sold'), 'Đã đánh dấu đã bán')}>Đã bán</button>
@@ -97,14 +77,12 @@ export default function MyListings() {
         )}
       </div>
 
-      {promote && <PromoteModal listing={promote} onClose={() => setPromote(null)} onDone={load} />}
-
       {confirmDel && (
         <div className="modal-bg" onClick={() => setConfirmDel(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3>Xóa tin #{confirmDel.id}?</h3>
             <p className="muted">{confirmDel.title}</p>
-            <p>Tin sẽ bị xóa vĩnh viễn{confirmDel.vip ? ', kể cả thời gian VIP còn lại' : ''}.</p>
+            <p>Tin sẽ bị xóa vĩnh viễn.</p>
             <div className="row-gap">
               <button className="btn btn-danger" onClick={() => { const it = confirmDel; setConfirmDel(null); run(() => api.deleteListing(it.id), 'Đã xóa tin'); }}>Xóa</button>
               <button className="btn btn-ghost" onClick={() => setConfirmDel(null)}>Hủy</button>
